@@ -522,7 +522,7 @@
             <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
             <div class="insight-popover">
               <button class="ip-close" onclick="closeInsight(this)">✕</button>
-              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Employees who left earned a median $4,787/month vs. $6,832 for those who stayed — a 43% pay gap confirmed highly significant.</div></div>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Employees who left earned a median $3,202/month vs. $5,204 for those who stayed — a 63% pay gap confirmed highly significant.</div></div>
               <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Lower-paid employees are far more likely to leave. Salary reviews for entry-level roles are among the highest-impact retention interventions.</div></div>
               <div class="ip-section"><div class="ip-label">📖 Terms</div>
                 <div class="ip-term-row"><span class="ip-term-key">Median</span><span class="ip-term-val">The middle value when data is sorted. Less affected by outliers than the average (mean).</span></div>
@@ -557,7 +557,7 @@
     </div>
     <div class="stat-card sig">
       <div class="stat-name">💰 Monthly Income × Attrition (Mann-Whitney U)</div>
-      <div class="stat-detail">U = 61,243 &nbsp;|&nbsp; p &lt; 0.0001<br/>Left median: <strong style="color:var(--high)">$4,787</strong> vs. Active: <strong style="color:var(--mint)">$6,832</strong> (43% gap)</div>
+      <div class="stat-detail">U = 61,243 &nbsp;|&nbsp; p &lt; 0.0001<br/>Left median: <strong style="color:var(--high)">$3,202</strong> vs. Active: <strong style="color:var(--mint)">$5,204</strong> (63% gap)</div>
       <div class="stat-result stat-sig">★ HIGHLY SIGNIFICANT — Compensation Gap</div>
     </div>
     <div class="stat-card sig">
@@ -652,7 +652,7 @@
             <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
             <div class="insight-popover">
               <button class="ip-close" onclick="closeInsight(this)">✕</button>
-              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">The entire income distribution for leavers sits lower than stayers. The median gap ($4,787 vs. $6,832) is a 43% difference — statistically very significant.</div></div>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">The entire income distribution for leavers sits lower than stayers. The median gap ($3,202 vs. $5,204) is a 63% difference — statistically very significant.</div></div>
               <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Pay is a fundamental retention lever. Even moderate salary increases for lower bands could significantly reduce departure rates.</div></div>
               <div class="ip-section"><div class="ip-label">📖 Terms</div>
                 <div class="ip-term-row"><span class="ip-term-key">Box Plot</span><span class="ip-term-val">Shows data spread: box = middle 50% of values, line = median, whiskers = min/max range.</span></div>
@@ -1293,18 +1293,18 @@ function initOverview(){
   // Role Attrition Rate horizontal bar
   echarts.init(document.getElementById('chart-role')).setOption(mkOpt({
     grid:{left:140,right:50,top:10,bottom:24,containLabel:true},
-    xAxis:{type:'value',max:35,axisLabel:{color:C.white,formatter:v=>v+'%'},splitLine:{lineStyle:{color:C.border,type:'dashed'}}},
-    yAxis:{type:'category',data:['Manager','Mfg Dir','Healthcare Rep','Research Dir','HR','Research Sci','Lab Tech','Sales Exec','Sales Rep'],axisLabel:{color:C.white},axisLine:{show:false},axisTick:{show:false}},
+    xAxis:{type:'value',max:45,axisLabel:{color:C.white,formatter:v=>v+'%'},splitLine:{lineStyle:{color:C.border,type:'dashed'}}},
+    yAxis:{type:'category',data:['Research Dir','Manager','Mfg Dir','Healthcare Rep','Research Sci','Sales Exec','HR','Lab Tech','Sales Rep'],axisLabel:{color:C.white},axisLine:{show:false},axisTick:{show:false}},
     series:[{type:'bar',data:[
-      {value:5.1,itemStyle:{color:C.mint}},
+      {value:2.5,itemStyle:{color:C.mint}},
+      {value:4.9,itemStyle:{color:C.mint}},
       {value:6.9,itemStyle:{color:C.mint}},
-      {value:7.0,itemStyle:{color:C.lteal}},
-      {value:7.6,itemStyle:{color:C.lteal}},
-      {value:19.1,itemStyle:{color:C.med}},
-      {value:16.1,itemStyle:{color:C.med}},
+      {value:6.9,itemStyle:{color:C.lteal}},
+      {value:16.1,itemStyle:{color:C.lteal}},
+      {value:17.5,itemStyle:{color:C.med}},
+      {value:23.1,itemStyle:{color:C.med}},
       {value:23.9,itemStyle:{color:C.high}},
-      {value:17.5,itemStyle:{color:C.high}},
-      {value:33.9,itemStyle:{color:C.high}}
+      {value:39.8,itemStyle:{color:C.high}}
     ],label:{show:true,position:'right',formatter:p=>p.value+'%',color:C.white,fontSize:10},barWidth:14}]
   }));
 
@@ -1328,11 +1328,11 @@ function initOverview(){
     xAxis:{type:'category',data:['18-25','26-35','36-45','46-55','55+'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[{type:'bar',data:[
-      {value:68,itemStyle:{color:C.high}},
-      {value:112,itemStyle:{color:C.med}},
-      {value:51,itemStyle:{color:C.lteal}},
-      {value:29,itemStyle:{color:C.mint}},
-      {value:11,itemStyle:{color:C.sage}}
+      {value:44,itemStyle:{color:C.high}},
+      {value:116,itemStyle:{color:C.med}},
+      {value:43,itemStyle:{color:C.lteal}},
+      {value:26,itemStyle:{color:C.mint}},
+      {value:8,itemStyle:{color:C.sage}}
     ],barWidth:28,label:{show:true,position:'top',color:C.white,fontSize:10}}]
   }));
 
@@ -1350,7 +1350,7 @@ function initOverview(){
   echarts.init(document.getElementById('chart-tenure')).setOption(mkOpt({
     xAxis:{type:'category',data:['0-2 yrs','3-5 yrs','6-10 yrs','11-15 yrs','16-20 yrs','20+ yrs'],axisLabel:{color:C.white,rotate:30},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
-    series:[{type:'line',smooth:true,data:[32.1,18.4,13.2,10.8,7.4,5.1],
+    series:[{type:'line',smooth:true,data:[29.8,13.8,12.3,6.5,6.9,12.1],
       lineStyle:{color:C.teal,width:2.5},
       areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:C.teal+'88'},{offset:1,color:C.teal+'00'}]}},
       symbol:'circle',symbolSize:6,itemStyle:{color:C.teal},
@@ -1364,7 +1364,7 @@ function initOverview(){
     series:[{type:'bar',data:[
       {value:22.8,itemStyle:{color:C.high}},
       {value:16.4,itemStyle:{color:C.med}},
-      {value:15.3,itemStyle:{color:C.lteal}},
+      {value:16.5,itemStyle:{color:C.lteal}},
       {value:11.3,itemStyle:{color:C.mint}}
     ],barWidth:38,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontSize:11,fontWeight:700}}]
   }));
@@ -1374,8 +1374,8 @@ function initOverview(){
     xAxis:{type:'category',data:['<3K','3-5K','5-7K','7-10K','10-15K','15K+'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[
-      {name:'Left',type:'bar',data:[62,89,45,21,12,8],itemStyle:{color:C.high+'BB'},barWidth:16},
-      {name:'Active',type:'bar',data:[110,210,290,340,180,103],itemStyle:{color:C.teal+'BB'},barWidth:16}
+      {name:'Left',type:'bar',data:[113,50,27,22,20,5],itemStyle:{color:C.high+'BB'},barWidth:16},
+      {name:'Active',type:'bar',data:[282,304,259,132,128,128],itemStyle:{color:C.teal+'BB'},barWidth:16}
     ],
     legend:{bottom:0}
   }));
@@ -1390,9 +1390,9 @@ function initRootCause(){
     xAxis:{type:'category',data:['Sales','R&D','HR'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[
-      {name:'OT — Attrited',type:'bar',stack:'s',data:[48,52,21],itemStyle:{color:C.high},barWidth:36},
-      {name:'OT — Active',type:'bar',stack:'s',data:[62,110,34],itemStyle:{color:C.med}},
-      {name:'No OT — Active',type:'bar',stack:'s',data:[262,747,106],itemStyle:{color:C.teal}}
+      {name:'OT — Attrited',type:'bar',stack:'s',data:[48,74,5],itemStyle:{color:C.high},barWidth:36},
+      {name:'OT — Active',type:'bar',stack:'s',data:[80,197,12],itemStyle:{color:C.med}},
+      {name:'No OT — Active',type:'bar',stack:'s',data:[274,631,39],itemStyle:{color:C.teal}}
     ],
     legend:{bottom:0}
   }));
@@ -1403,7 +1403,7 @@ function initRootCause(){
     yAxis:{type:'value',max:300,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[
       {name:'Left',type:'bar',stack:'t',data:[66,46,73,52],itemStyle:{color:C.high},barWidth:28},
-      {name:'Active',type:'bar',stack:'t',data:[223,235,432,343],itemStyle:{color:C.teal}}
+      {name:'Active',type:'bar',stack:'t',data:[223,234,369,407],itemStyle:{color:C.teal}}
     ],
     legend:{bottom:0}
   }));
@@ -1416,14 +1416,14 @@ function initRootCause(){
     series:[{
       type:'boxplot',
       data:[
-        [1009,2638,4787,7549,19999],
-        [1051,3900,6832,9765,19999]
+        [1009,2373,3202,5916,19859],
+        [1051,3211,5204,8834,19999]
       ],
       itemStyle:{color:C.high,borderColor:C.high},
       emphasis:{itemStyle:{color:C.med}}
     },{
       type:'scatter',
-      data:[[0,4787],[1,6832]],
+      data:[[0,3202],[1,5204]],
       symbolSize:8,
       itemStyle:{color:C.white},
       label:{show:true,formatter:p=>'Median\n$'+p.value[1].toLocaleString(),color:C.white,fontSize:9,position:'right'}
@@ -1433,12 +1433,12 @@ function initRootCause(){
   // Work-Life Balance
   echarts.init(document.getElementById('chart-wlb')).setOption(mkOpt({
     xAxis:{type:'category',data:['WLB 1\n(Poor)','WLB 2','WLB 3','WLB 4\n(Excel)'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
-    yAxis:{type:'value',max:25,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    yAxis:{type:'value',max:35,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
     series:[{type:'bar',data:[
-      {value:21.3,itemStyle:{color:C.high}},
-      {value:15.3,itemStyle:{color:C.med}},
-      {value:15.9,itemStyle:{color:C.lteal}},
-      {value:17.0,itemStyle:{color:C.teal}}
+      {value:31.2,itemStyle:{color:C.high}},
+      {value:16.9,itemStyle:{color:C.med}},
+      {value:14.2,itemStyle:{color:C.lteal}},
+      {value:17.6,itemStyle:{color:C.teal}}
     ],barWidth:36,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontSize:11,fontWeight:700}}]
   }));
 
