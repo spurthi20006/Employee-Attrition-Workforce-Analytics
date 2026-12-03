@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Workforce Intelligence – Predictive Employee Attrition & Retention Analytics</title>
+<title>Retainix – Predictive Employee Attrition & Retention Analytics</title>
 <script src="echarts.min.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -251,8 +251,8 @@
   <div class="header-left">
     <div class="logo-box">WI</div>
     <div>
-      <div class="header-title">Workforce Intelligence</div>
-      <div class="header-sub">PREDICTIVE EMPLOYEE ATTRITION &amp; RETENTION ANALYTICS</div>
+      <div class="header-title">Retainix</div>
+      <div class="header-sub">Employee Attrition &amp; Workforce Analytics</div>
     </div>
   </div>
   <div class="header-right">
@@ -1292,7 +1292,7 @@ function initOverview(){
 
   // Role Attrition Rate horizontal bar
   echarts.init(document.getElementById('chart-role')).setOption(mkOpt({
-    grid:{left:140,right:50,top:10,bottom:10},
+    grid:{left:140,right:50,top:10,bottom:24,containLabel:true},
     xAxis:{type:'value',max:35,axisLabel:{color:C.white,formatter:v=>v+'%'},splitLine:{lineStyle:{color:C.border,type:'dashed'}}},
     yAxis:{type:'category',data:['Manager','Mfg Dir','Healthcare Rep','Research Dir','HR','Research Sci','Lab Tech','Sales Exec','Sales Rep'],axisLabel:{color:C.white},axisLine:{show:false},axisTick:{show:false}},
     series:[{type:'bar',data:[
@@ -1477,7 +1477,7 @@ function initPredictive(){
   const rocData=fpr.map((v,i)=>[v,tpr[i]]);
   const diagData=[[0,0],[1,1]];
   echarts.init(document.getElementById('chart-roc')).setOption(mkOpt({
-    grid:{left:50,right:14,top:14,bottom:40,containLabel:false},
+    grid:{left:50,right:14,top:14,bottom:58,containLabel:false},
     xAxis:{type:'value',min:0,max:1,name:'False Positive Rate',nameLocation:'middle',nameGap:28,nameTextStyle:{color:C.white},splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     yAxis:{type:'value',min:0,max:1,name:'True Positive Rate',nameLocation:'middle',nameGap:38,nameTextStyle:{color:C.white},splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[
@@ -1488,7 +1488,7 @@ function initPredictive(){
       {name:'Random Classifier',type:'line',data:diagData,
         lineStyle:{color:C.muted,width:1.5,type:'dashed'},symbol:'none'}
     ],
-    legend:{bottom:0,data:['ROC Curve (AUC=0.809)','Random Classifier']}
+    legend:{bottom:4,data:['ROC Curve (AUC=0.809)','Random Classifier'],textStyle:{color:C.white}}
   }));
 
   // Risk Tier Donut
@@ -1507,8 +1507,9 @@ function initPredictive(){
 
   // Prob Distribution
   echarts.init(document.getElementById('chart-probdist')).setOption(mkOpt({
+    grid:{left:40,right:10,top:10,bottom:50,containLabel:true},
     xAxis:{type:'category',data:['0-10%','10-20%','20-30%','30-40%','40-50%','50-60%','60-70%','70-80%','80-90%','90-100%'],
-      axisLabel:{color:C.white,rotate:30,fontSize:10},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+      axisLabel:{color:C.white,rotate:35,fontSize:9,interval:0},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
     yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
     series:[{type:'bar',data:[
       {value:312,itemStyle:{color:C.mint}},
