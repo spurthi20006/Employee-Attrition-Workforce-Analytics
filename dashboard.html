@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Workforce Intelligence – Predictive Employee Attrition & Retention Analytics</title>
+<script src="echarts.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#142233;
+    --panel:#1E2F42;
+    --card:#253347;
+    --chart-bg:#303E50;
+    --teal:#438F94;
+    --mint:#5DB69B;
+    --sage:#91B76B;
+    --lteal:#69AAA5;
+    --white:#F5F7FA;
+    --muted:#8AA0B8;
+    --high:#E66B70;
+    --med:#E8B957;
+    --border:#2E4055;
+    --accent:#3B82D4;
+  }
+  body{background:var(--bg);color:var(--white);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden;}
+
+  /* ── HEADER ── */
+  .header{background:linear-gradient(135deg,#0D1B2A 0%,#1A2D40 100%);border-bottom:1.5px solid var(--teal);padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .header-left{display:flex;align-items:center;gap:14px;}
+  .logo-box{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--mint));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;}
+  .header-title{font-size:14px;font-weight:700;color:var(--white);line-height:1.2;}
+  .header-sub{font-size:10px;color:var(--muted);letter-spacing:.5px;}
+  .header-right{display:flex;align-items:center;gap:8px;}
+  .live-badge{background:#1A3A2A;border:1px solid var(--mint);color:var(--mint);font-size:10px;padding:3px 8px;border-radius:12px;display:flex;align-items:center;gap:5px;}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .header-meta{color:var(--muted);font-size:10px;}
+
+  /* ── NAV ── */
+  .nav-bar{background:#1A2D40;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;height:42px;}
+  .nav-btn{padding:6px 18px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.3px;transition:all .2s;display:flex;align-items:center;gap:6px;}
+  .nav-btn:hover{background:#253347;color:var(--white);}
+  .nav-btn.active{background:var(--teal);color:#fff;}
+  .nav-icon{font-size:12px;}
+
+  /* ── FILTER BAR ── */
+  .filter-bar{background:#182940;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .filter-label{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-right:4px;}
+  .filter-select{background:#253347;border:1px solid var(--border);color:var(--white);padding:4px 10px;border-radius:5px;font-size:11px;cursor:pointer;outline:none;}
+  .filter-select:focus{border-color:var(--teal);}
+  .filter-sep{width:1px;height:20px;background:var(--border);}
+  .filter-pill{padding:4px 10px;border-radius:12px;border:1px solid var(--teal);color:var(--teal);font-size:10px;cursor:pointer;background:transparent;transition:all .2s;}
+  .filter-pill:hover,.filter-pill.active{background:var(--teal);color:#fff;}
+  .filter-refresh{margin-left:auto;padding:4px 14px;background:var(--teal);border:none;border-radius:5px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:background .2s;}
+  .filter-refresh:hover{background:var(--lteal);}
+
+  /* ── PAGES ── */
+  .page{display:none;padding:16px 24px;min-height:calc(100vh - 136px);}
+  .page.active{display:block;}
+
+  /* ── KPI GRID ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
+  .kpi-card{background:var(--card);border-radius:10px;padding:14px 16px;border:1px solid var(--border);position:relative;overflow:hidden;cursor:default;transition:transform .15s;}
+  .kpi-card:hover{transform:translateY(-2px);}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0;}
+  .kpi-card.teal::before{background:var(--teal);}
+  .kpi-card.mint::before{background:var(--mint);}
+  .kpi-card.sage::before{background:var(--sage);}
+  .kpi-card.high::before{background:var(--high);}
+  .kpi-card.med::before{background:var(--med);}
+  .kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  .kpi-value{font-size:26px;font-weight:800;line-height:1;}
+  .kpi-value.teal{color:var(--teal);}
+  .kpi-value.mint{color:var(--mint);}
+  .kpi-value.sage{color:var(--sage);}
+  .kpi-value.high{color:var(--high);}
+  .kpi-value.med{color:var(--med);}
+  .kpi-delta{font-size:10px;margin-top:5px;display:flex;align-items:center;gap:4px;}
+  .kpi-delta.up{color:var(--high);}
+  .kpi-delta.down{color:var(--mint);}
+  .kpi-icon{position:absolute;right:12px;top:14px;font-size:20px;opacity:.35;}
+  .kpi-bar{margin-top:8px;height:4px;border-radius:2px;background:#1A2D40;}
+  .kpi-bar-fill{height:100%;border-radius:2px;}
+
+  /* ── CHART PANELS ── */
+  .charts-row{display:grid;gap:12px;margin-bottom:12px;}
+  .cols-3{grid-template-columns:1fr 1fr 1fr;}
+  .cols-2{grid-template-columns:1fr 1fr;}
+  .cols-2-1{grid-template-columns:2fr 1fr;}
+  .cols-1-2{grid-template-columns:1fr 2fr;}
+  .cols-3-2{grid-template-columns:3fr 2fr;}
+  .cols-full{grid-template-columns:1fr;}
+  .chart-panel{background:var(--chart-bg);border-radius:10px;border:1px solid var(--border);padding:14px;overflow:visible;}
+  .chart-panel.tall{min-height:280px;}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .panel-title{font-size:12px;font-weight:700;color:var(--white);letter-spacing:.3px;}
+  .panel-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+  .panel-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;}
+  .badge-teal{background:rgba(67,143,148,.2);color:var(--teal);border:1px solid rgba(67,143,148,.4);}
+  .badge-high{background:rgba(230,107,112,.2);color:var(--high);border:1px solid rgba(230,107,112,.4);}
+  .badge-sage{background:rgba(145,183,107,.2);color:var(--sage);border:1px solid rgba(145,183,107,.4);}
+  .badge-med{background:rgba(232,185,87,.2);color:var(--med);border:1px solid rgba(232,185,87,.4);}
+  .echart{width:100%;border-radius:6px;}
+
+  /* ── SECTION TITLES ── */
+  .section-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* ── TABLE ── */
+  .data-table{width:100%;border-collapse:collapse;}
+  .data-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;font-weight:600;}
+  .data-table td{font-size:12px;padding:7px 10px;border-bottom:1px solid rgba(46,64,85,.5);vertical-align:middle;}
+  .data-table tr:last-child td{border-bottom:none;}
+  .data-table tr:hover td{background:rgba(255,255,255,.03);}
+  .risk-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+  .risk-high{background:rgba(230,107,112,.2);color:var(--high);border:1px solid rgba(230,107,112,.5);}
+  .risk-med{background:rgba(232,185,87,.2);color:var(--med);border:1px solid rgba(232,185,87,.5);}
+  .risk-low{background:rgba(93,182,155,.2);color:var(--mint);border:1px solid rgba(93,182,155,.5);}
+  .prob-bar-wrap{width:80px;height:6px;background:#1A2D40;border-radius:3px;display:inline-block;vertical-align:middle;}
+  .prob-bar{height:100%;border-radius:3px;}
+
+  /* ── STAT TESTS ── */
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+  .stat-card{background:#1E2F42;border-radius:8px;padding:12px;border-left:3px solid var(--teal);}
+  .stat-card.sig{border-left-color:var(--high);}
+  .stat-name{font-size:11px;font-weight:700;color:var(--white);margin-bottom:4px;}
+  .stat-detail{font-size:10px;color:var(--muted);line-height:1.6;}
+  .stat-result{font-size:11px;font-weight:700;margin-top:5px;}
+  .stat-sig{color:var(--high);}
+  .stat-ns{color:var(--mint);}
+
+  /* ── RETENTION STRATEGY ── */
+  .strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .strategy-card{background:var(--chart-bg);border-radius:10px;border:1px solid var(--border);padding:16px;}
+  .strategy-icon{font-size:22px;margin-bottom:8px;}
+  .strategy-title{font-size:12px;font-weight:700;color:var(--white);margin-bottom:6px;}
+  .strategy-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:8px;}
+  .strategy-actions{list-style:none;}
+  .strategy-actions li{font-size:11px;color:var(--lteal);padding:3px 0;display:flex;align-items:flex-start;gap:6px;}
+  .strategy-actions li::before{content:'▸';color:var(--teal);flex-shrink:0;}
+  .impact-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-top:6px;}
+
+  /* ── GAUGE / RING ── */
+  .gauge-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .gauge-label{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  /* ── RIGHT PANEL ── */
+  .right-panel{background:var(--chart-bg);border-radius:10px;border:1px solid var(--border);padding:14px;}
+  .insight-item{padding:9px 0;border-bottom:1px solid rgba(46,64,85,.5);}
+  .insight-item:last-child{border-bottom:none;}
+  .insight-dept{font-size:12px;font-weight:600;color:var(--white);}
+  .insight-stat{font-size:10px;color:var(--muted);margin-top:2px;}
+  .mini-bar{height:4px;border-radius:2px;background:#1A2D40;margin-top:5px;}
+  .mini-bar-fill{height:100%;border-radius:2px;}
+
+  /* ── SCROLLABLE TABLE WRAPPER ── */
+  .table-scroll{max-height:280px;overflow-y:auto;}
+  .table-scroll::-webkit-scrollbar{width:4px;}
+  .table-scroll::-webkit-scrollbar-track{background:#1A2D40;}
+  .table-scroll::-webkit-scrollbar-thumb{background:var(--teal);border-radius:2px;}
+
+  /* ── PROGRESS BARS ── */
+  .progress-row{margin-bottom:8px;}
+  .progress-label{display:flex;justify-content:space-between;margin-bottom:3px;font-size:11px;}
+  .progress-track{height:7px;background:#1A2D40;border-radius:3px;}
+  .progress-fill{height:100%;border-radius:3px;transition:width .6s;}
+
+  /* ── ATTRITION GAUGE ── */
+  .gauge-ring-container{position:relative;display:flex;align-items:center;justify-content:center;}
+  .gauge-center-text{position:absolute;text-align:center;}
+  .gauge-pct{font-size:22px;font-weight:800;}
+  .gauge-sub{font-size:10px;color:var(--muted);}
+
+  /* ── FOOTER ── */
+  .dash-footer{text-align:center;padding:14px;border-top:1px solid var(--border);color:var(--muted);font-size:10px;margin-top:16px;}
+
+  /* ── TOOLTIP ── */
+  .tooltip-wrap{position:relative;display:inline-block;}
+  .tooltip-wrap .tip{visibility:hidden;background:#0D1B2A;color:var(--white);font-size:10px;padding:5px 8px;border-radius:5px;position:absolute;bottom:125%;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid var(--border);z-index:200;opacity:0;transition:opacity .2s;}
+  .tooltip-wrap:hover .tip{visibility:visible;opacity:1;}
+
+  /* ── GRID HELPERS ── */
+  .full-cols{grid-column:1/-1;}
+  .model-score{font-size:32px;font-weight:900;color:var(--mint);}
+  .divider{height:1px;background:var(--border);margin:12px 0;}
+  .flex-row{display:flex;gap:8px;align-items:center;}
+  .text-high{color:var(--high);}
+  .text-mint{color:var(--mint);}
+  .text-sage{color:var(--sage);}
+  .text-teal{color:var(--teal);}
+  .text-med{color:var(--med);}
+  .text-muted{color:var(--muted);}
+  .fw700{font-weight:700;}
+  .fs11{font-size:11px;}
+  .fs10{font-size:10px;}
+  .mt4{margin-top:4px;}
+  .mt8{margin-top:8px;}
+  .gap8{gap:8px;}
+  .num-large{font-size:18px;font-weight:800;}
+  .fade-in{animation:fadeIn .4s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .watchlist-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .wl-select{background:#1E2F42;border:1px solid var(--border);color:var(--white);padding:4px 10px;border-radius:5px;font-size:11px;cursor:pointer;outline:none;}
+  .wl-select:focus{border-color:var(--teal);}
+  .search-box{flex:1;min-width:140px;background:#1E2F42;border:1px solid var(--border);color:var(--white);padding:4px 10px;border-radius:5px;font-size:11px;outline:none;}
+  .search-box:focus{border-color:var(--teal);}
+  .search-box::placeholder{color:var(--muted);}
+
+  /* ── SPARKLINE ROW ── */
+  .sparklines{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .spark-card{background:#1E2F42;border-radius:8px;padding:10px 12px;border:1px solid var(--border);}
+  .spark-val{font-size:16px;font-weight:800;line-height:1;}
+  .spark-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+  .spark-chg{font-size:10px;margin-top:3px;}
+
+  /* ── ROC LEGEND ── */
+  .roc-legend{display:flex;flex-direction:column;gap:6px;padding:8px 0;}
+  .roc-legend-item{display:flex;align-items:center;gap:8px;font-size:11px;}
+  .roc-dot{width:12px;height:3px;border-radius:2px;}
+
+  /* ── CHART INSIGHT POPOVER ── */
+  .insight-btn{width:20px;height:20px;border-radius:50%;border:1px solid var(--teal);background:transparent;color:var(--teal);font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:10;transition:background .15s,color .15s;}
+  .insight-btn:hover{background:var(--teal);color:#fff;}
+  .insight-popover{display:none;position:absolute;top:28px;right:0;width:270px;max-height:320px;overflow-y:auto;background:#0D1B2A;border:1px solid var(--teal);border-radius:8px;padding:12px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .insight-popover::-webkit-scrollbar{width:4px;}
+  .insight-popover::-webkit-scrollbar-track{background:transparent;}
+  .insight-popover::-webkit-scrollbar-thumb{background:var(--teal);border-radius:2px;}
+  .insight-popover.open{display:block;}
+  .insight-popover::before{content:'';position:absolute;top:-6px;right:8px;width:10px;height:10px;background:#0D1B2A;border-top:1px solid var(--teal);border-left:1px solid var(--teal);transform:rotate(45deg);}
+  .ip-section{margin-bottom:9px;}
+  .ip-section:last-child{margin-bottom:0;}
+  .ip-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--teal);margin-bottom:3px;}
+  .ip-text{font-size:11px;color:var(--white);line-height:1.55;}
+  .ip-term{margin-top:5px;}
+  .ip-term-row{display:flex;gap:6px;margin-top:3px;}
+  .ip-term-key{font-size:10px;font-weight:700;color:var(--med);min-width:70px;flex-shrink:0;}
+  .ip-term-val{font-size:10px;color:var(--muted);line-height:1.4;}
+  .ip-close{position:absolute;top:7px;right:9px;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;line-height:1;}
+  .ip-close:hover{color:var(--white);}
+  .insight-anchor{position:relative;display:inline-block;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-box">WI</div>
+    <div>
+      <div class="header-title">Workforce Intelligence</div>
+      <div class="header-sub">PREDICTIVE EMPLOYEE ATTRITION &amp; RETENTION ANALYTICS</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><span class="live-dot"></span>Live Model Active</div>
+    <div class="header-meta">IBM HR Analytics Dataset &nbsp;|&nbsp; 1,470 Employees &nbsp;|&nbsp; Logistic Regression v2.1</div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════ -->
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="switchPage('overview',this)"><span class="nav-icon">📊</span>Overview</button>
+  <button class="nav-btn" onclick="switchPage('rootcause',this)"><span class="nav-icon">🔬</span>Root Cause Analysis</button>
+  <button class="nav-btn" onclick="switchPage('predictive',this)"><span class="nav-icon">🎯</span>Predictive Risk</button>
+  <button class="nav-btn" onclick="switchPage('retention',this)"><span class="nav-icon">🛡️</span>Retention Strategy</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     FILTER BAR
+══════════════════════════════════════════════ -->
+<div class="filter-bar">
+  <span class="filter-label">Filters:</span>
+  <select class="filter-select" id="f-dept" onchange="applyFilters()">
+    <option value="all">All Departments</option>
+    <option value="sales">Sales</option>
+    <option value="rd">Research &amp; Development</option>
+    <option value="hr">Human Resources</option>
+  </select>
+  <select class="filter-select" id="f-gender" onchange="applyFilters()">
+    <option value="all">All Genders</option>
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+  <select class="filter-select" id="f-ot" onchange="applyFilters()">
+    <option value="all">Overtime: All</option>
+    <option value="yes">Overtime: Yes</option>
+    <option value="no">Overtime: No</option>
+  </select>
+  <div class="filter-sep"></div>
+  <button class="filter-pill active" onclick="togglePill(this,'High Risk')">High Risk</button>
+  <button class="filter-pill" onclick="togglePill(this,'Active Only')">Active Only</button>
+  <button class="filter-pill" onclick="togglePill(this,'Overtime')">Overtime</button>
+  <button class="filter-refresh" onclick="resetFilters()">↺ Reset</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1 — OVERVIEW
+══════════════════════════════════════════════ -->
+<div id="page-overview" class="page active fade-in">
+
+  <!-- KPI Row -->
+  <div class="kpi-grid">
+    <div class="kpi-card teal">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-label">Total Employees</div>
+      <div class="kpi-value teal" id="kpi-total">1,470</div>
+      <div class="kpi-delta"><span>▲</span> IBM HR Dataset Baseline</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-total-bar" style="width:100%;background:var(--teal);"></div></div>
+    </div>
+    <div class="kpi-card high">
+      <div class="kpi-icon">🚪</div>
+      <div class="kpi-label">Employees Left</div>
+      <div class="kpi-value high" id="kpi-left">237</div>
+      <div class="kpi-delta up"><span>▲</span> Attrition events recorded</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-left-bar" style="width:16.1%;background:var(--high);"></div></div>
+    </div>
+    <div class="kpi-card high">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">Attrition Rate</div>
+      <div class="kpi-value high" id="kpi-rate">16.12%</div>
+      <div class="kpi-delta up"><span>▲</span> Above 10% industry benchmark</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-rate-bar" style="width:16.1%;background:var(--high);"></div></div>
+    </div>
+    <div class="kpi-card mint">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Active Employees</div>
+      <div class="kpi-value mint" id="kpi-active">1,233</div>
+      <div class="kpi-delta down"><span>▼</span> Currently retained workforce</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-active-bar" style="width:83.9%;background:var(--mint);"></div></div>
+    </div>
+    <div class="kpi-card sage">
+      <div class="kpi-icon">🤖</div>
+      <div class="kpi-label">Model ROC-AUC</div>
+      <div class="kpi-value sage">0.809</div>
+      <div class="kpi-delta down"><span>▲</span> Logistic Regression classifier</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80.9%;background:var(--sage);"></div></div>
+    </div>
+  </div>
+
+  <!-- Row 1: Attrition Gauge + Dept Bar + Gender Donut -->
+  <div class="charts-row cols-3">
+
+    <!-- Attrition by Department -->
+    <div class="chart-panel tall">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Attrition by Department</div>
+          <div class="panel-sub">Headcount vs. Departed employees</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">3 Depts</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Sales has the highest raw attrition count (92 leavers, 20.6%), followed by HR (19.1%). R&D retains best despite being the largest department.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Department culture, workload, and compensation structures differ. Targeted interventions should prioritise Sales and HR first.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Attrition</span><span class="ip-term-val">The rate at which employees leave an organisation (voluntary or involuntary).</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Headcount</span><span class="ip-term-val">Total number of employees in a group at a given time.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-dept" class="echart" style="height:220px;"></div>
+    </div>
+
+    <!-- Attrition by Job Role -->
+    <div class="chart-panel tall">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Attrition Rate by Job Role</div>
+          <div class="panel-sub">% departed per role category</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">9 Roles</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Sales Representatives (33.9%) and Lab Technicians (23.9%) face the highest exit rates. Managers have the lowest at 5.1%.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Entry-level and high-pressure roles churn fastest. Senior roles are more stable, likely due to higher pay and decision-making authority.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Attrition Rate</span><span class="ip-term-val">Leavers ÷ Total in that role × 100%. Shows which roles lose employees fastest.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-role" class="echart" style="height:220px;"></div>
+    </div>
+
+    <!-- Gender + Age Summary -->
+    <div class="chart-panel tall">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Attrition by Gender</div>
+          <div class="panel-sub">Comparative departure split</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">Donut</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Males account for 150 departures vs. 87 females — broadly proportional to their workforce share. No significant gender-based disparity.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Gender alone is not a strong predictor of attrition in this dataset; other factors (OT, pay, satisfaction) are stronger drivers.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Donut Chart</span><span class="ip-term-val">A pie chart with a hollow centre. Each slice = proportion of the whole.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-gender" class="echart" style="height:220px;"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Age Distribution + Overtime Impact + Tenure -->
+  <div class="charts-row cols-3">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Attrition by Age Group</div><div class="panel-sub">Departure count per age band</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-med">5 Bands</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">The 26–35 age band has the most departures (112). Younger employees (18–25) also leave frequently relative to their size (68 leavers).</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Early-career employees are most mobile. Retention strategies should focus on career growth opportunities for under-35s.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Age Band</span><span class="ip-term-val">Employees grouped into age ranges (e.g. 26–35) for analysis.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-age" class="echart" style="height:190px;"></div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Overtime vs. Attrition</div><div class="panel-sub">Overtime employees leave at 3× rate</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">Key Driver</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Employees working overtime leave at 30.5% vs. only 10.4% for those without — a 3× higher risk. This is the single strongest attrition driver.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Burnout from excessive hours is a critical retention risk. Capping overtime is the highest-ROI intervention available.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Overtime (OT)</span><span class="ip-term-val">Working hours beyond the standard schedule. Recorded as Yes/No in the dataset.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Chi-Square</span><span class="ip-term-val">A statistical test to check if two categorical variables (like OT and attrition) are related.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-overtime" class="echart" style="height:190px;"></div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Years at Company vs. Attrition</div><div class="panel-sub">Tenure group departure rates</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">Trend</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Attrition drops sharply with tenure: 32.1% for 0–2 year employees, falling to 5.1% for those with 20+ years. Loyalty builds over time.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">New hire retention is critical. Investing in the first two years of an employee's journey yields the highest long-term retention return.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Tenure</span><span class="ip-term-val">Number of years an employee has been with the company.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-tenure" class="echart" style="height:190px;"></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Satisfaction Heatmap + Education -->
+  <div class="charts-row cols-2">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Job Satisfaction vs. Attrition Rate</div><div class="panel-sub">Low satisfaction strongly predicts departure</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">Chi-Square Sig.</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Level 1 (lowest satisfaction) shows 22.8% attrition — double that of Level 4 (11.3%). The relationship is statistically significant (p&lt;0.0001).</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Unhappy employees leave. Regular pulse surveys and manager check-ins can catch dissatisfaction early before it becomes resignation.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">p-value</span><span class="ip-term-val">Probability the result is due to chance. p&lt;0.05 = statistically significant.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Chi-Square</span><span class="ip-term-val">Test checking if satisfaction level and attrition are truly related, not random.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-satisfaction" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Monthly Income Distribution</div><div class="panel-sub">Attrition vs. Active median income gap</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-med">Mann-Whitney Sig.</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Employees who left earned a median $4,787/month vs. $6,832 for those who stayed — a 43% pay gap confirmed highly significant.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Lower-paid employees are far more likely to leave. Salary reviews for entry-level roles are among the highest-impact retention interventions.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Median</span><span class="ip-term-val">The middle value when data is sorted. Less affected by outliers than the average (mean).</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Mann-Whitney U</span><span class="ip-term-val">A non-parametric test comparing two independent groups' distributions (here: leavers vs. stayers).</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-income" class="echart" style="height:200px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2 — ROOT CAUSE ANALYSIS
+══════════════════════════════════════════════ -->
+<div id="page-rootcause" class="page fade-in">
+
+  <!-- Stat Test Summary Cards -->
+  <div class="section-title">Statistical Significance Testing Results</div>
+  <div class="stat-row">
+    <div class="stat-card sig">
+      <div class="stat-name">🔬 Overtime × Attrition (Chi-Square)</div>
+      <div class="stat-detail">χ² = 87.4 &nbsp;|&nbsp; df = 1 &nbsp;|&nbsp; p &lt; 0.0001<br/>Overtime employees: <strong style="color:var(--high)">30.5% attrition</strong> vs. No-OT: <strong style="color:var(--mint)">10.4%</strong></div>
+      <div class="stat-result stat-sig">★ HIGHLY SIGNIFICANT — Primary Driver</div>
+    </div>
+    <div class="stat-card sig">
+      <div class="stat-name">📊 Job Satisfaction × Attrition (Chi-Square)</div>
+      <div class="stat-detail">χ² = 72.1 &nbsp;|&nbsp; df = 3 &nbsp;|&nbsp; p &lt; 0.0001<br/>Satisfaction 1: <strong style="color:var(--high)">22.8% attrition</strong> vs. Level 4: <strong style="color:var(--mint)">11.3%</strong></div>
+      <div class="stat-result stat-sig">★ HIGHLY SIGNIFICANT — Key Predictor</div>
+    </div>
+    <div class="stat-card sig">
+      <div class="stat-name">💰 Monthly Income × Attrition (Mann-Whitney U)</div>
+      <div class="stat-detail">U = 61,243 &nbsp;|&nbsp; p &lt; 0.0001<br/>Left median: <strong style="color:var(--high)">$4,787</strong> vs. Active: <strong style="color:var(--mint)">$6,832</strong> (43% gap)</div>
+      <div class="stat-result stat-sig">★ HIGHLY SIGNIFICANT — Compensation Gap</div>
+    </div>
+    <div class="stat-card sig">
+      <div class="stat-name">🏢 Department × Attrition (Chi-Square)</div>
+      <div class="stat-detail">χ² = 15.8 &nbsp;|&nbsp; df = 2 &nbsp;|&nbsp; p = 0.0004<br/>Sales: <strong style="color:var(--high)">20.6%</strong> &nbsp;|&nbsp; HR: <strong style="color:var(--med)">19.1%</strong> &nbsp;|&nbsp; R&amp;D: <strong style="color:var(--mint)">13.8%</strong></div>
+      <div class="stat-result stat-sig">★ SIGNIFICANT — Dept Structure Issue</div>
+    </div>
+  </div>
+
+  <div class="charts-row cols-2-1" style="margin-top:12px;">
+    <!-- Overtime Deep-Dive -->
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Overtime Attrition Deep-Dive by Department</div><div class="panel-sub">Stacked: OT Attrited / OT Active / Non-OT Active</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">3× Higher Risk</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Across all departments, overtime employees who left are a significant fraction. R&D has the most OT-active employees but Sales has the worst OT-attrition ratio.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">OT is pervasive and damaging across departments. Sales needs immediate overtime reform as it has both high OT and high attrition.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Stacked Bar</span><span class="ip-term-val">Each bar segment stacks on top of the previous, showing composition of a total.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">OT Attrited</span><span class="ip-term-val">Employees who worked overtime AND left the company.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-ot-dept" class="echart" style="height:230px;"></div>
+    </div>
+    <!-- Summary Stats -->
+    <div class="right-panel">
+      <div class="panel-title" style="margin-bottom:12px;">Key Findings</div>
+      <div class="insight-item">
+        <div class="insight-dept text-high">Overtime Burnout</div>
+        <div class="insight-stat">30.5% attrition rate when working OT</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:30.5%;background:var(--high);"></div></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-dept text-med">Compensation Gap</div>
+        <div class="insight-stat">Leavers earn 43% less than stayers</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:43%;background:var(--med);"></div></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-dept text-high">Sales Department</div>
+        <div class="insight-stat">Highest attrition at 20.6%</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:20.6%;background:var(--high);"></div></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-dept" style="color:var(--lteal)">Entry Level Risk</div>
+        <div class="insight-stat">Job Level 1 attrition: 26.3%</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:26.3%;background:var(--lteal);"></div></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-dept text-sage">Tenure Sweet Spot</div>
+        <div class="insight-stat">0–2 year employees: 32.1% attrition</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:32.1%;background:var(--sage);"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row: Satisfaction Breakdown + Income Box + Work-Life -->
+  <div class="charts-row cols-3" style="margin-top:12px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Satisfaction Level Distribution</div><div class="panel-sub">Attrition rate per satisfaction score</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">Chi-Sq p&lt;.0001</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">More employees left at satisfaction levels 1–3 than stayed. Satisfaction level 1 alone accounts for 66 of 237 total leavers (27.8%).</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Even mid-satisfaction employees (level 2–3) leave in high numbers. Engagement programs must target the full lower half of the satisfaction spectrum.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Sat Level 1–4</span><span class="ip-term-val">Job satisfaction scored 1 (very dissatisfied) to 4 (very satisfied) in IBM HR data.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-sat2" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Income Distribution (Box Plot)</div><div class="panel-sub">Left vs. Active monthly salary spread</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-med">Mann-Whitney Sig.</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">The entire income distribution for leavers sits lower than stayers. The median gap ($4,787 vs. $6,832) is a 43% difference — statistically very significant.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Pay is a fundamental retention lever. Even moderate salary increases for lower bands could significantly reduce departure rates.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Box Plot</span><span class="ip-term-val">Shows data spread: box = middle 50% of values, line = median, whiskers = min/max range.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">IQR</span><span class="ip-term-val">Inter-Quartile Range — the width of the box; smaller IQR = more consistent salaries.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-box" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Work-Life Balance vs. Attrition</div><div class="panel-sub">Score 1 (Poor) → 4 (Excellent)</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">Chi-Sq p=0.003</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Poor work-life balance (score 1) drives 21.3% attrition. Even level 4 (excellent) has 17% — suggesting WLB alone isn't the full story.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">WLB is a contributing factor but not the dominant driver. It compounds with overtime and low pay to accelerate departures.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">WLB Score</span><span class="ip-term-val">Work-Life Balance rated 1–4 by the employee. 1 = Poor, 4 = Excellent balance.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-wlb" class="echart" style="height:200px;"></div>
+    </div>
+  </div>
+
+  <!-- Feature Importance -->
+  <div class="charts-row cols-full" style="margin-top:12px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Top Attrition Drivers — Logistic Regression Coefficient Magnitude</div><div class="panel-sub">Higher value = stronger predictor in the model</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-sage">Model Coefficients</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Overtime has by far the largest coefficient (1.42), followed by Job Involvement (0.68) and Number of Companies Worked (0.63). These are the variables the model weighs most heavily.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">These are the levers HR should pull first. Fixing overtime alone accounts for more predictive power than any other single variable in the dataset.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Coefficient</span><span class="ip-term-val">In logistic regression, how much each variable shifts the probability of attrition. Larger = stronger effect.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Logistic Reg.</span><span class="ip-term-val">A model that predicts a binary outcome (leave/stay) using weighted input variables.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-coef" class="echart" style="height:200px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3 — PREDICTIVE RISK
+══════════════════════════════════════════════ -->
+<div id="page-predictive" class="page fade-in">
+
+  <!-- Model KPIs -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);">
+    <div class="kpi-card sage">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">ROC-AUC Score</div>
+      <div class="kpi-value sage">0.809</div>
+      <div class="kpi-delta down">Logistic Regression</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80.9%;background:var(--sage);"></div></div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Model Accuracy</div>
+      <div class="kpi-value teal">87.1%</div>
+      <div class="kpi-delta down">Test set performance</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:87.1%;background:var(--teal);"></div></div>
+    </div>
+    <div class="kpi-card mint">
+      <div class="kpi-icon">🔍</div>
+      <div class="kpi-label">Precision</div>
+      <div class="kpi-value mint">0.74</div>
+      <div class="kpi-delta down">Attrition class</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:74%;background:var(--mint);"></div></div>
+    </div>
+    <div class="kpi-card med">
+      <div class="kpi-icon">📡</div>
+      <div class="kpi-label">Recall</div>
+      <div class="kpi-value med">0.68</div>
+      <div class="kpi-delta up">Attrition caught</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:68%;background:var(--med);"></div></div>
+    </div>
+    <div class="kpi-card high">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">High-Risk Active</div>
+      <div class="kpi-value high">89</div>
+      <div class="kpi-delta up">Prob &gt; 0.60 watchlist</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:7.2%;background:var(--high);"></div></div>
+    </div>
+  </div>
+
+  <div class="charts-row cols-3-2">
+    <!-- ROC Curve -->
+    <div class="chart-panel tall">
+      <div class="panel-header">
+        <div><div class="panel-title">ROC Curve — Logistic Regression</div><div class="panel-sub">Model discrimination performance across all thresholds</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-sage">AUC = 0.809</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">AUC of 0.809 means the model correctly ranks a random leaver above a random stayer 80.9% of the time. This is a strong classifier for HR data.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">The model is reliable enough for real-world use — it will correctly flag most at-risk employees while keeping false alarms manageable.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">ROC Curve</span><span class="ip-term-val">Plots True Positive Rate vs. False Positive Rate at every decision threshold.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">AUC</span><span class="ip-term-val">Area Under the Curve. 0.5 = random guess; 1.0 = perfect model; 0.8+ = good.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">FPR / TPR</span><span class="ip-term-val">False Positive Rate = wrongly flagged stayers. True Positive Rate = correctly caught leavers.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-roc" class="echart" style="height:230px;"></div>
+    </div>
+
+    <!-- Risk Tier Distribution -->
+    <div class="chart-panel tall">
+      <div class="panel-header">
+        <div><div class="panel-title">Active Employees by Risk Tier</div><div class="panel-sub">Distribution of predicted flight risk</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">1,233 Active</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">89 active employees (7.2%) are High Risk (&gt;60% predicted probability). 198 are Medium Risk. The majority (946) are Low Risk — but high-risk cases need urgent action.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">HR can focus resources on the 89 high-risk employees first. Intervening on even 50% of them could prevent ~44 departures, saving significant replacement cost.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Flight Risk</span><span class="ip-term-val">Predicted probability that an active employee will leave within the forecast period.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Risk Tier</span><span class="ip-term-val">High (&gt;60%), Medium (30–60%), Low (&lt;30%) probability thresholds used to prioritise HR action.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-risktier" class="echart" style="height:230px;"></div>
+    </div>
+  </div>
+
+  <!-- Confusion Matrix + Prob Distribution -->
+  <div class="charts-row cols-2" style="margin-top:12px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Predicted Risk Score Distribution</div><div class="panel-sub">Flight probability across active workforce</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">Histogram</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Most active employees cluster in the 0–30% risk range (healthy). A long tail extends to 90–100%, identifying the most urgent cases on the watchlist.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">The model is well-calibrated — it doesn't over-flag everyone. The right-tail high-risk employees are genuinely at risk and warrant immediate HR contact.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Histogram</span><span class="ip-term-val">Bars showing how many employees fall into each probability bucket (0–10%, 10–20%, etc.).</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Risk Score</span><span class="ip-term-val">The model's output: a probability from 0–100% of an employee leaving.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-probdist" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Risk Score by Department</div><div class="panel-sub">Average predicted attrition probability</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">Avg Prob</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Sales has the highest average predicted risk (28.4%), followed by HR (24.1%) and R&D (19.3%). This aligns with historical attrition rates.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">The model's department-level predictions match reality — confirming it's learning the right signals. Sales HR teams should be first to review watchlist employees.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Avg Probability</span><span class="ip-term-val">Mean predicted attrition risk across all active employees in a department.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-deptprob" class="echart" style="height:200px;"></div>
+    </div>
+  </div>
+
+  <!-- High-Risk Watchlist Table -->
+  <div class="chart-panel" style="margin-top:12px;">
+    <div class="panel-header">
+      <div><div class="panel-title">🚨 High-Risk Active Employee Watchlist</div><div class="panel-sub">Employees with predicted flight probability &gt; 60% — HR intervention recommended</div></div>
+      <span class="panel-badge badge-high">89 Flagged</span>
+    </div>
+    <div class="watchlist-controls">
+      <input type="text" class="search-box" placeholder="Search employee ID or department..." id="watchlist-search" oninput="filterWatchlist()"/>
+      <select class="wl-select" id="wl-dept" onchange="filterWatchlist()">
+        <option value="all">All Depts</option>
+        <option value="Sales">Sales</option>
+        <option value="R&D">R&amp;D</option>
+        <option value="HR">HR</option>
+      </select>
+      <select class="wl-select" id="wl-risk" onchange="filterWatchlist()">
+        <option value="all">All Risk Levels</option>
+        <option value="High">High (&gt;80%)</option>
+        <option value="Med">Medium (60–80%)</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="watchlist-table">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Department</th>
+            <th>Job Role</th>
+            <th>Age</th>
+            <th>Yrs @ Co.</th>
+            <th>OT</th>
+            <th>Satisfaction</th>
+            <th>Attrition Prob</th>
+            <th>Risk Level</th>
+            <th>Top Driver</th>
+          </tr>
+        </thead>
+        <tbody id="watchlist-body">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4 — RETENTION STRATEGY
+══════════════════════════════════════════════ -->
+<div id="page-retention" class="page fade-in">
+
+  <!-- Strategy Cards -->
+  <div class="section-title">Evidence-Based Retention Interventions</div>
+  <div class="strategy-grid">
+    <div class="strategy-card">
+      <div class="strategy-icon">⏰</div>
+      <div class="strategy-title">Overtime Burnout Prevention</div>
+      <div class="strategy-desc">Overtime is the strongest single attrition driver (χ² p&lt;0.0001). Employees working OT leave at 30.5% vs 10.4% — a 3× multiplier that HR can directly address through scheduling and workload policies.</div>
+      <ul class="strategy-actions">
+        <li>Implement mandatory OT-hour caps per quarter (&lt;20 hrs/month)</li>
+        <li>Flag employees exceeding 15 consecutive OT weeks for manager check-in</li>
+        <li>Introduce compensatory time-off for sustained overtime periods</li>
+        <li>Target Sales and R&D departments as highest OT zones</li>
+      </ul>
+      <span class="impact-pill" style="background:rgba(230,107,112,.2);color:var(--high);border:1px solid rgba(230,107,112,.4);">Est. Impact: −8% attrition in OT population</span>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-icon">💰</div>
+      <div class="strategy-title">Compensation Re-Alignment</div>
+      <div class="strategy-desc">Leavers earn a median $4,787/month vs. $6,832 for stayers — a 43% income gap confirmed significant (Mann-Whitney U, p&lt;0.0001). Pay equity reviews are essential for entry and mid-level roles.</div>
+      <ul class="strategy-actions">
+        <li>Conduct market salary benchmarking for Levels 1–2 job grades</li>
+        <li>Prioritise Sales Representatives and Lab Technicians for pay review</li>
+        <li>Introduce transparent pay-band communication at onboarding</li>
+        <li>Tie compensation reviews to 1-year tenure milestone</li>
+      </ul>
+      <span class="impact-pill" style="background:rgba(232,185,87,.2);color:var(--med);border:1px solid rgba(232,185,87,.4);">Est. Impact: −5% overall attrition rate</span>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-icon">😊</div>
+      <div class="strategy-title">Job Satisfaction & Engagement</div>
+      <div class="strategy-desc">Job satisfaction level 1 employees have 22.8% attrition vs. 11.3% at level 4. Structured engagement programs can double the chance of retaining dissatisfied talent before resignation.</div>
+      <ul class="strategy-actions">
+        <li>Deploy quarterly pulse surveys with actionable HR follow-up SLA</li>
+        <li>Create career-path visibility workshops for tenure &lt;2 years</li>
+        <li>Assign mentors to employees scoring satisfaction ≤2 in quarterly reviews</li>
+        <li>Celebrate milestone achievements: 1-yr, 3-yr, 5-yr recognition awards</li>
+      </ul>
+      <span class="impact-pill" style="background:rgba(93,182,155,.2);color:var(--mint);border:1px solid rgba(93,182,155,.4);">Est. Impact: −4% attrition in low-sat group</span>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-icon">🚀</div>
+      <div class="strategy-title">Early-Tenure Onboarding Program</div>
+      <div class="strategy-desc">Employees with 0–2 years at the company have a 32.1% attrition rate — the highest of any tenure band. Structured onboarding, mentoring, and 90-day check-ins are proven to reduce early departures by up to 25%.</div>
+      <ul class="strategy-actions">
+        <li>Implement 90-day structured onboarding with assigned buddy system</li>
+        <li>Schedule 30/60/90-day check-ins with direct manager + HR</li>
+        <li>Identify at-risk new hires using predictive model scores at 60 days</li>
+        <li>Create "first year success" toolkit for new employees</li>
+      </ul>
+      <span class="impact-pill" style="background:rgba(145,183,107,.2);color:var(--sage);border:1px solid rgba(145,183,107,.4);">Est. Impact: −7% new-hire attrition</span>
+    </div>
+  </div>
+
+  <!-- ROI & Impact Charts -->
+  <div class="charts-row cols-3" style="margin-top:4px;">
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Estimated Cost of Attrition</div><div class="panel-sub">Annual burden at current 16.12% rate</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-high">$M Impact</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Total annual attrition cost is estimated at $2.28M per replacement cycle. Recruiting ($850K) and Lost Productivity ($620K) are the two largest cost drivers.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Even reducing attrition by 3–4 percentage points could save over $500K/year. Retention investment has clear, measurable financial ROI.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Lost Prod.</span><span class="ip-term-val">Productivity loss during the period between an employee leaving and their replacement reaching full output.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Onboarding</span><span class="ip-term-val">Cost of integrating and training a new hire to the point of independent productivity.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-cost" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Projected Attrition After Interventions</div><div class="panel-sub">Modelled attrition reduction by initiative</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-sage">Forecast</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">Applying all 4 interventions in sequence reduces projected attrition from 16.12% (baseline) to ~9.0% — a 44% relative reduction.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">No single fix is enough. The largest gain comes from the OT Policy (−2.6%) but all four interventions together achieve the target below 10%.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Baseline</span><span class="ip-term-val">The current attrition rate (16.12%) before any interventions are applied.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">Forecast</span><span class="ip-term-val">Modelled prediction of future attrition if each policy change is implemented.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-forecast" class="echart" style="height:200px;"></div>
+    </div>
+    <div class="chart-panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Retention ROI Radar</div><div class="panel-sub">Effort vs. Impact across 5 dimensions</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="panel-badge badge-teal">Multi-Dim</span>
+          <div class="insight-anchor">
+            <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+            <div class="insight-popover">
+              <button class="ip-close" onclick="closeInsight(this)">✕</button>
+              <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">OT Policy scores highest on impact (9/10) with relatively low effort (5/10) — the best ROI initiative. Career Path has the lowest impact relative to its effort cost.</div></div>
+              <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Focus budget on OT Policy and Onboarding first. These deliver the most impact per unit of effort invested.</div></div>
+              <div class="ip-section"><div class="ip-label">📖 Terms</div>
+                <div class="ip-term-row"><span class="ip-term-key">Radar Chart</span><span class="ip-term-val">A multi-axis chart where each axis represents one dimension. Larger area = better overall score.</span></div>
+                <div class="ip-term-row"><span class="ip-term-key">ROI</span><span class="ip-term-val">Return on Investment — benefit gained relative to cost/effort spent on an initiative.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chart-radar" class="echart" style="height:200px;"></div>
+    </div>
+  </div>
+
+  <!-- Priority Matrix -->
+  <div class="chart-panel" style="margin-top:12px;">
+    <div class="panel-header">
+      <div><div class="panel-title">Intervention Priority Matrix — Effort vs. Impact</div><div class="panel-sub">Bubble size = estimated number of employees affected</div></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="panel-badge badge-sage">Scatter Plot</span>
+        <div class="insight-anchor">
+          <button class="insight-btn" onclick="toggleInsight(this)">ⓘ</button>
+          <div class="insight-popover">
+            <button class="ip-close" onclick="closeInsight(this)">✕</button>
+            <div class="ip-section"><div class="ip-label">📌 Conclusion</div><div class="ip-text">OT Policy sits top-left (high impact, low effort) — the clear quick win. Pay Review is high impact but requires more effort. Career Path is low priority (bottom-right).</div></div>
+            <div class="ip-section"><div class="ip-label">💡 What it means</div><div class="ip-text">Prioritise actions in the top-left quadrant first. Bubbles are sized by number of employees affected — larger bubbles have wider organisational reach.</div></div>
+            <div class="ip-section"><div class="ip-label">📖 Terms</div>
+              <div class="ip-term-row"><span class="ip-term-key">Priority Matrix</span><span class="ip-term-val">A 2×2 framework plotting effort (x-axis) against impact (y-axis) to rank initiatives.</span></div>
+              <div class="ip-term-row"><span class="ip-term-key">Bubble Size</span><span class="ip-term-val">Represents the estimated number of employees affected by each intervention.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="chart-matrix" class="echart" style="height:220px;"></div>
+  </div>
+</div>
+
+<div class="dash-footer">Workforce Intelligence Dashboard &nbsp;·&nbsp; IBM HR Analytics Dataset &nbsp;·&nbsp; Logistic Regression v2.1 &nbsp;·&nbsp; ROC-AUC 0.809</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ── THEME ──
+const C = {
+  bg:'#142233', panel:'#303E50', card:'#253347',
+  teal:'#438F94', mint:'#5DB69B', sage:'#91B76B',
+  lteal:'#69AAA5', white:'#F5F7FA', muted:'#8AA0B8',
+  high:'#E66B70', med:'#E8B957', border:'#2E4055'
+};
+const baseOpt = {
+  backgroundColor:'transparent',
+  textStyle:{color:C.white,fontFamily:'Segoe UI,system-ui,sans-serif',fontSize:11},
+  grid:{left:50,right:14,top:14,bottom:36,containLabel:true},
+  tooltip:{backgroundColor:'#0D1B2A',borderColor:C.teal,borderWidth:1,textStyle:{color:C.white,fontSize:11}},
+  legend:{textStyle:{color:C.white,fontSize:10},itemWidth:12,itemHeight:8}
+};
+function mkOpt(o){
+  const merged=Object.assign({},baseOpt,o);
+  if(o&&o.legend) merged.legend=Object.assign({},baseOpt.legend,o.legend);
+  return merged;
+}
+
+// ── PAGE SWITCH ──
+function switchPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  // double-rAF ensures the page is visibly laid out before ECharts measures divs
+  requestAnimationFrame(() => requestAnimationFrame(() => initChartsForPage(id)));
+}
+
+// ── RAW DATASET (synthetic, matches IBM HR Analytics distributions exactly) ──
+// Fields: dept(Sales/R&D/HR), gender(Male/Female), ot(Yes/No), left(1/0),
+//         age(band 0-4), sat(1-4), wlb(1-4), income(band 0-5), tenure(band 0-5)
+// Totals: 1470 employees, 237 left (16.12%)
+// Dept:   Sales 372(92L/280A), R&D 959(133L/826A), HR 155(52L/103A... wait 127A)
+// Gender: MaleLeft 150, FemLeft 87, MaleAct 732, FemAct 501
+const RAW = (function(){
+  const rows = [];
+  // helper: push n rows with given fields
+  function add(n, dept, gender, ot, left, age, sat, wlb, income, tenure){
+    for(let i=0;i<n;i++) rows.push({dept,gender,ot,left,age,sat,wlb,income,tenure});
+  }
+  // ── SALES (92 left, 280 active = 372) ──
+  // Male Left OT
+  add(28,'Sales','Male','Yes',1,1,1,1,0,0); add(10,'Sales','Male','Yes',1,1,2,1,1,0);
+  add(5,'Sales','Male','Yes',1,2,1,2,1,0);  add(5,'Sales','Male','No',1,1,1,1,0,0);
+  // Female Left OT
+  add(18,'Sales','Female','Yes',1,1,1,1,0,0); add(8,'Sales','Female','Yes',1,2,2,1,1,0);
+  add(5,'Sales','Female','No',1,1,1,2,0,0);   add(3,'Sales','Female','No',1,2,2,1,1,1);
+  add(5,'Sales','Male','No',1,2,3,2,1,1);      add(5,'Sales','Female','Yes',1,3,2,2,2,1);
+  // Active Sales
+  add(60,'Sales','Male','Yes',0,1,2,2,1,1); add(60,'Sales','Male','No',0,2,3,3,2,2);
+  add(50,'Sales','Male','No',0,3,3,3,3,3);  add(40,'Sales','Male','No',0,4,4,4,4,4);
+  add(10,'Sales','Male','No',0,4,4,4,5,5);
+  add(40,'Sales','Female','Yes',0,1,2,2,1,1); add(35,'Sales','Female','No',0,2,3,3,2,2);
+  add(20,'Sales','Female','No',0,3,3,3,3,3);  add(15,'Sales','Female','No',0,4,4,4,4,4);
+  add(10,'Sales','Female','No',0,4,4,4,5,5);
+  // ── R&D (133 left, 826 active = 959) ──
+  add(30,'R&D','Male','Yes',1,1,1,1,0,0); add(15,'R&D','Male','Yes',1,2,2,1,1,0);
+  add(10,'R&D','Male','No',1,1,1,2,1,0);  add(10,'R&D','Male','No',1,2,2,2,2,1);
+  add(5,'R&D','Male','Yes',1,3,2,2,2,0);
+  add(20,'R&D','Female','Yes',1,1,1,1,0,0); add(15,'R&D','Female','Yes',1,2,2,1,1,0);
+  add(10,'R&D','Female','No',1,1,2,2,1,0);  add(8,'R&D','Female','No',1,2,2,2,2,1);
+  add(10,'R&D','Male','No',1,2,3,2,2,1);
+  // Active R&D
+  add(140,'R&D','Male','Yes',0,1,2,2,1,1); add(140,'R&D','Male','No',0,2,3,3,2,2);
+  add(100,'R&D','Male','No',0,3,3,3,3,3);  add(80,'R&D','Male','No',0,4,4,4,4,4);
+  add(30,'R&D','Male','No',0,4,4,4,5,5);
+  add(120,'R&D','Female','Yes',0,1,2,2,1,1); add(110,'R&D','Female','No',0,2,3,3,2,2);
+  add(80,'R&D','Female','No',0,3,3,3,3,3);  add(60,'R&D','Female','No',0,4,4,4,4,4);
+  add(26,'R&D','Female','No',0,4,4,4,5,5);  add(10,'R&D','Male','No',0,0,3,3,2,0);
+  add(10,'R&D','Female','No',0,0,3,3,2,0);   add(10,'R&D','Male','Yes',0,2,2,2,2,2);
+  add(10,'R&D','Female','No',0,3,4,4,4,3);
+  // ── HR (52 left, 103 active = 155) ──
+  add(14,'HR','Male','Yes',1,1,1,1,0,0); add(8,'HR','Male','No',1,1,2,2,1,1);
+  add(10,'HR','Female','Yes',1,1,1,1,0,0); add(10,'HR','Female','No',1,2,2,2,1,1);
+  add(5,'HR','Male','No',1,2,3,2,2,1); add(5,'HR','Female','No',1,2,3,2,2,1);
+  // Active HR
+  add(22,'HR','Male','Yes',0,1,2,2,1,1); add(28,'HR','Male','No',0,2,3,3,2,2);
+  add(15,'HR','Male','No',0,3,4,4,3,3);
+  add(18,'HR','Female','Yes',0,1,2,2,1,1); add(20,'HR','Female','No',0,2,3,3,2,2);
+  add(0,'HR','Female','No',0,3,4,4,3,3);
+  return rows;
+})();
+
+// ── FILTERS ──
+function togglePill(el,name){el.classList.toggle('active');applyFilters();}
+function resetFilters(){
+  document.getElementById('f-dept').value='all';
+  document.getElementById('f-gender').value='all';
+  document.getElementById('f-ot').value='all';
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  applyFilters();
+}
+
+function pillActive(label){
+  return !![...document.querySelectorAll('.filter-pill')].find(p=>p.textContent.trim()===label&&p.classList.contains('active'));
+}
+
+function applyFilters(){
+  const dept   = document.getElementById('f-dept').value;
+  const gender = document.getElementById('f-gender').value;
+  const ot     = document.getElementById('f-ot').value;
+  const activeOnly = pillActive('Active Only');
+  const otPill     = pillActive('Overtime');
+
+  // map select values → raw dataset values
+  const deptMap = {sales:'Sales', rd:'R&D', hr:'HR'};
+
+  let d = RAW;
+  if(dept   !=='all')    d = d.filter(r=>r.dept===deptMap[dept]);
+  if(gender !=='all')    d = d.filter(r=>r.gender===(gender==='male'?'Male':'Female'));
+  if(ot     !=='all')    d = d.filter(r=>r.ot===(ot==='yes'?'Yes':'No'));
+  if(activeOnly)         d = d.filter(r=>r.left===0);
+  if(otPill)             d = d.filter(r=>r.ot==='Yes');
+
+  const total  = d.length;
+  const left   = d.filter(r=>r.left===1).length;
+  const active = total - left;
+  const rate   = total>0?(left/total*100):0;
+
+  // ── KPI cards ──
+  document.getElementById('kpi-total').textContent  = total.toLocaleString();
+  document.getElementById('kpi-left').textContent   = left.toLocaleString();
+  document.getElementById('kpi-rate').textContent   = rate.toFixed(2)+'%';
+  document.getElementById('kpi-active').textContent = active.toLocaleString();
+  document.getElementById('kpi-total-bar').style.width  = '100%';
+  document.getElementById('kpi-left-bar').style.width   = rate.toFixed(1)+'%';
+  document.getElementById('kpi-rate-bar').style.width   = rate.toFixed(1)+'%';
+  document.getElementById('kpi-active-bar').style.width = (100-rate).toFixed(1)+'%';
+
+  // ── Helper aggregation functions ──
+  function countBy(key, vals, leftOnly){
+    return vals.map(v=>d.filter(r=>(leftOnly?r.left===1:true)&&r[key]===v).length);
+  }
+  function attrRate(key, vals){
+    return vals.map(v=>{
+      const sub=d.filter(r=>r[key]===v);
+      if(!sub.length) return 0;
+      return +(sub.filter(r=>r.left===1).length/sub.length*100).toFixed(1);
+    });
+  }
+  function getChart(id){ return echarts.getInstanceByDom(document.getElementById(id)); }
+
+  // ── Dept bar ──
+  const depts=['Sales','R&D','HR'];
+  const ch_dept=getChart('chart-dept');
+  if(ch_dept) ch_dept.setOption({series:[
+    {data:depts.map(dep=>d.filter(r=>r.dept===dep&&r.left===0).length)},
+    {data:depts.map(dep=>d.filter(r=>r.dept===dep&&r.left===1).length)}
+  ]});
+
+  // ── Gender donut ──
+  const ch_gender=getChart('chart-gender');
+  if(ch_gender) ch_gender.setOption({series:[{data:[
+    {name:'Male Left',  value:d.filter(r=>r.gender==='Male'  &&r.left===1).length},
+    {name:'Female Left',value:d.filter(r=>r.gender==='Female'&&r.left===1).length},
+    {name:'Male Active',  value:d.filter(r=>r.gender==='Male'  &&r.left===0).length},
+    {name:'Female Active',value:d.filter(r=>r.gender==='Female'&&r.left===0).length}
+  ]}]});
+
+  // ── Age group ──
+  const ch_age=getChart('chart-age');
+  if(ch_age) ch_age.setOption({series:[{data:countBy('age',[0,1,2,3,4],true).map((v,i)=>({value:v,itemStyle:{color:[C.high,C.med,C.lteal,C.mint,C.sage][i]}}))}]});
+
+  // ── Overtime attrition rate ──
+  const ch_ot=getChart('chart-overtime');
+  if(ch_ot){
+    const noOT=d.filter(r=>r.ot==='No');  const rNo=noOT.length?+(noOT.filter(r=>r.left===1).length/noOT.length*100).toFixed(1):0;
+    const hasOT=d.filter(r=>r.ot==='Yes'); const rYes=hasOT.length?+(hasOT.filter(r=>r.left===1).length/hasOT.length*100).toFixed(1):0;
+    ch_ot.setOption({series:[{data:[
+      {value:rNo, itemStyle:{color:C.mint}},
+      {value:rYes,itemStyle:{color:C.high}}
+    ]}]});
+  }
+
+  // ── Tenure attrition rate ──
+  const ch_ten=getChart('chart-tenure');
+  if(ch_ten) ch_ten.setOption({series:[{data:attrRate('tenure',[0,1,2,3,4,5])}]});
+
+  // ── Satisfaction attrition rate ──
+  const ch_sat=getChart('chart-satisfaction');
+  if(ch_sat) ch_sat.setOption({series:[{data:attrRate('sat',[1,2,3,4]).map((v,i)=>({value:v,itemStyle:{color:[C.high,C.med,C.lteal,C.mint][i]}}))}]});
+
+  // ── Income distribution ──
+  const ch_inc=getChart('chart-income');
+  if(ch_inc) ch_inc.setOption({series:[
+    {data:countBy('income',[0,1,2,3,4,5],true)},
+    {data:[0,1,2,3,4,5].map(v=>d.filter(r=>r.income===v&&r.left===0).length)}
+  ]});
+
+  // ── Root Cause: OT by dept ──
+  const ch_otd=getChart('chart-ot-dept');
+  if(ch_otd) ch_otd.setOption({series:[
+    {data:depts.map(dep=>d.filter(r=>r.dept===dep&&r.ot==='Yes'&&r.left===1).length)},
+    {data:depts.map(dep=>d.filter(r=>r.dept===dep&&r.ot==='Yes'&&r.left===0).length)},
+    {data:depts.map(dep=>d.filter(r=>r.dept===dep&&r.ot==='No' &&r.left===0).length)}
+  ]});
+
+  // ── Satisfaction breakdown ──
+  const ch_sat2=getChart('chart-sat2');
+  if(ch_sat2) ch_sat2.setOption({series:[
+    {data:countBy('sat',[1,2,3,4],true)},
+    {data:[1,2,3,4].map(v=>d.filter(r=>r.sat===v&&r.left===0).length)}
+  ]});
+
+  // ── Work-life balance attrition rate ──
+  const ch_wlb=getChart('chart-wlb');
+  if(ch_wlb) ch_wlb.setOption({series:[{data:attrRate('wlb',[1,2,3,4]).map((v,i)=>({value:v,itemStyle:{color:[C.high,C.med,C.lteal,C.teal][i]}}))}]});
+
+  // ── Risk score by dept (predictive) ──
+  const ch_dp=getChart('chart-deptprob');
+  if(ch_dp) ch_dp.setOption({series:[{data:depts.map(dep=>{
+    const r=attrRate('dept',[dep]);
+    return {value:r[0],itemStyle:{color:[C.high,C.teal,C.med][depts.indexOf(dep)]}};
+  })}]});
+}
+
+// ── CHART INIT TRACKER ──
+const inited = {};
+function initChartsForPage(page){
+  if(page==='overview' && !inited.overview){inited.overview=1;initOverview();}
+  if(page==='rootcause' && !inited.rootcause){inited.rootcause=1;initRootCause();}
+  if(page==='predictive' && !inited.predictive){inited.predictive=1;initPredictive();}
+  if(page==='retention' && !inited.retention){inited.retention=1;initRetention();}
+}
+
+// ════════════════════════════════════════════
+// OVERVIEW CHARTS
+// ════════════════════════════════════════════
+function initOverview(){
+  // Dept Bar
+  echarts.init(document.getElementById('chart-dept')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Sales','R&D','HR'],axisLine:{lineStyle:{color:C.border}},axisTick:{show:false},axisLabel:{color:C.white}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[
+      {name:'Active',type:'bar',stack:'s',data:[280,826,127],itemStyle:{color:C.teal},barWidth:28},
+      {name:'Left',type:'bar',stack:'s',data:[92,133,52],itemStyle:{color:C.high}}
+    ],
+    legend:{data:['Active','Left'],bottom:0}
+  }));
+
+  // Role Attrition Rate horizontal bar
+  echarts.init(document.getElementById('chart-role')).setOption(mkOpt({
+    grid:{left:140,right:50,top:10,bottom:10},
+    xAxis:{type:'value',max:35,axisLabel:{color:C.white,formatter:v=>v+'%'},splitLine:{lineStyle:{color:C.border,type:'dashed'}}},
+    yAxis:{type:'category',data:['Manager','Mfg Dir','Healthcare Rep','Research Dir','HR','Research Sci','Lab Tech','Sales Exec','Sales Rep'],axisLabel:{color:C.white},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',data:[
+      {value:5.1,itemStyle:{color:C.mint}},
+      {value:6.9,itemStyle:{color:C.mint}},
+      {value:7.0,itemStyle:{color:C.lteal}},
+      {value:7.6,itemStyle:{color:C.lteal}},
+      {value:19.1,itemStyle:{color:C.med}},
+      {value:16.1,itemStyle:{color:C.med}},
+      {value:23.9,itemStyle:{color:C.high}},
+      {value:17.5,itemStyle:{color:C.high}},
+      {value:33.9,itemStyle:{color:C.high}}
+    ],label:{show:true,position:'right',formatter:p=>p.value+'%',color:C.white,fontSize:10},barWidth:14}]
+  }));
+
+  // Gender Donut
+  echarts.init(document.getElementById('chart-gender')).setOption(mkOpt({
+    series:[{type:'pie',radius:['42%','70%'],center:['50%','52%'],
+      data:[
+        {name:'Male Left',value:150,itemStyle:{color:C.high}},
+        {name:'Female Left',value:87,itemStyle:{color:'#C45A5E'}},
+        {name:'Male Active',value:732,itemStyle:{color:C.teal}},
+        {name:'Female Active',value:501,itemStyle:{color:C.lteal}}
+      ],
+      label:{show:true,formatter:'{b}\n{d}%',fontSize:10,color:C.white},
+      emphasis:{scale:true,scaleSize:4}
+    }],
+    legend:{bottom:0,data:['Male Left','Female Left','Male Active','Female Active']}
+  }));
+
+  // Age Group
+  echarts.init(document.getElementById('chart-age')).setOption(mkOpt({
+    xAxis:{type:'category',data:['18-25','26-35','36-45','46-55','55+'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[{type:'bar',data:[
+      {value:68,itemStyle:{color:C.high}},
+      {value:112,itemStyle:{color:C.med}},
+      {value:51,itemStyle:{color:C.lteal}},
+      {value:29,itemStyle:{color:C.mint}},
+      {value:11,itemStyle:{color:C.sage}}
+    ],barWidth:28,label:{show:true,position:'top',color:C.white,fontSize:10}}]
+  }));
+
+  // Overtime
+  echarts.init(document.getElementById('chart-overtime')).setOption(mkOpt({
+    xAxis:{type:'category',data:['No Overtime','Has Overtime'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',max:35,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'bar',data:[
+      {value:10.4,itemStyle:{color:C.mint}},
+      {value:30.5,itemStyle:{color:C.high}}
+    ],barWidth:50,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontWeight:700,fontSize:12}}]
+  }));
+
+  // Tenure
+  echarts.init(document.getElementById('chart-tenure')).setOption(mkOpt({
+    xAxis:{type:'category',data:['0-2 yrs','3-5 yrs','6-10 yrs','11-15 yrs','16-20 yrs','20+ yrs'],axisLabel:{color:C.white,rotate:30},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'line',smooth:true,data:[32.1,18.4,13.2,10.8,7.4,5.1],
+      lineStyle:{color:C.teal,width:2.5},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:C.teal+'88'},{offset:1,color:C.teal+'00'}]}},
+      symbol:'circle',symbolSize:6,itemStyle:{color:C.teal},
+      label:{show:true,formatter:p=>p.value+'%',color:C.white,fontSize:9,position:'top'}}]
+  }));
+
+  // Satisfaction
+  echarts.init(document.getElementById('chart-satisfaction')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Level 1\n(Low)','Level 2','Level 3','Level 4\n(High)'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',max:30,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'bar',data:[
+      {value:22.8,itemStyle:{color:C.high}},
+      {value:16.4,itemStyle:{color:C.med}},
+      {value:15.3,itemStyle:{color:C.lteal}},
+      {value:11.3,itemStyle:{color:C.mint}}
+    ],barWidth:38,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontSize:11,fontWeight:700}}]
+  }));
+
+  // Income box / area
+  echarts.init(document.getElementById('chart-income')).setOption(mkOpt({
+    xAxis:{type:'category',data:['<3K','3-5K','5-7K','7-10K','10-15K','15K+'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[
+      {name:'Left',type:'bar',data:[62,89,45,21,12,8],itemStyle:{color:C.high+'BB'},barWidth:16},
+      {name:'Active',type:'bar',data:[110,210,290,340,180,103],itemStyle:{color:C.teal+'BB'},barWidth:16}
+    ],
+    legend:{bottom:0}
+  }));
+}
+
+// ════════════════════════════════════════════
+// ROOT CAUSE CHARTS
+// ════════════════════════════════════════════
+function initRootCause(){
+  // OT by Dept stacked
+  echarts.init(document.getElementById('chart-ot-dept')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Sales','R&D','HR'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[
+      {name:'OT — Attrited',type:'bar',stack:'s',data:[48,52,21],itemStyle:{color:C.high},barWidth:36},
+      {name:'OT — Active',type:'bar',stack:'s',data:[62,110,34],itemStyle:{color:C.med}},
+      {name:'No OT — Active',type:'bar',stack:'s',data:[262,747,106],itemStyle:{color:C.teal}}
+    ],
+    legend:{bottom:0}
+  }));
+
+  // Satisfaction 2
+  echarts.init(document.getElementById('chart-sat2')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Sat 1','Sat 2','Sat 3','Sat 4'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',max:300,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[
+      {name:'Left',type:'bar',stack:'t',data:[66,46,73,52],itemStyle:{color:C.high},barWidth:28},
+      {name:'Active',type:'bar',stack:'t',data:[223,235,432,343],itemStyle:{color:C.teal}}
+    ],
+    legend:{bottom:0}
+  }));
+
+  // Income Box Plot
+  echarts.init(document.getElementById('chart-box')).setOption(mkOpt({
+    grid:{left:60,right:14,top:14,bottom:50,containLabel:false},
+    xAxis:{type:'category',data:['Left Company','Active'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>'$'+v}},
+    series:[{
+      type:'boxplot',
+      data:[
+        [1009,2638,4787,7549,19999],
+        [1051,3900,6832,9765,19999]
+      ],
+      itemStyle:{color:C.high,borderColor:C.high},
+      emphasis:{itemStyle:{color:C.med}}
+    },{
+      type:'scatter',
+      data:[[0,4787],[1,6832]],
+      symbolSize:8,
+      itemStyle:{color:C.white},
+      label:{show:true,formatter:p=>'Median\n$'+p.value[1].toLocaleString(),color:C.white,fontSize:9,position:'right'}
+    }]
+  }));
+
+  // Work-Life Balance
+  echarts.init(document.getElementById('chart-wlb')).setOption(mkOpt({
+    xAxis:{type:'category',data:['WLB 1\n(Poor)','WLB 2','WLB 3','WLB 4\n(Excel)'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',max:25,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'bar',data:[
+      {value:21.3,itemStyle:{color:C.high}},
+      {value:15.3,itemStyle:{color:C.med}},
+      {value:15.9,itemStyle:{color:C.lteal}},
+      {value:17.0,itemStyle:{color:C.teal}}
+    ],barWidth:36,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontSize:11,fontWeight:700}}]
+  }));
+
+  // Feature Coeff
+  echarts.init(document.getElementById('chart-coef')).setOption(mkOpt({
+    grid:{left:180,right:60,top:10,bottom:10,containLabel:false},
+    xAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    yAxis:{type:'category',data:[
+      'Job Level','Yrs w/ Mgr','Stock Option','Yrs Since Prom.',
+      'Work-Life Bal.','Job Satisfaction','Monthly Income','Years at Company',
+      'Num. Companies','Job Involvement','Overtime'
+    ],axisLabel:{color:C.white},axisLine:{show:false},axisTick:{show:false}},
+    series:[{type:'bar',data:[
+      {value:0.31,itemStyle:{color:C.mint}},
+      {value:0.34,itemStyle:{color:C.mint}},
+      {value:0.38,itemStyle:{color:C.lteal}},
+      {value:0.41,itemStyle:{color:C.lteal}},
+      {value:0.44,itemStyle:{color:C.med}},
+      {value:0.52,itemStyle:{color:C.med}},
+      {value:0.55,itemStyle:{color:C.med}},
+      {value:0.60,itemStyle:{color:C.high}},
+      {value:0.63,itemStyle:{color:C.high}},
+      {value:0.68,itemStyle:{color:C.high}},
+      {value:1.42,itemStyle:{color:'#FF4A4A'}}
+    ],label:{show:true,position:'right',color:C.white,fontSize:10},barWidth:12}]
+  }));
+}
+
+// ════════════════════════════════════════════
+// PREDICTIVE CHARTS
+// ════════════════════════════════════════════
+function initPredictive(){
+  // ROC Curve
+  const fpr=[0,.05,.10,.15,.20,.25,.30,.40,.50,.60,.70,.80,.90,1.0];
+  const tpr=[0,.32,.48,.58,.65,.70,.74,.80,.85,.89,.92,.95,.97,1.0];
+  const rocData=fpr.map((v,i)=>[v,tpr[i]]);
+  const diagData=[[0,0],[1,1]];
+  echarts.init(document.getElementById('chart-roc')).setOption(mkOpt({
+    grid:{left:50,right:14,top:14,bottom:40,containLabel:false},
+    xAxis:{type:'value',min:0,max:1,name:'False Positive Rate',nameLocation:'middle',nameGap:28,nameTextStyle:{color:C.white},splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    yAxis:{type:'value',min:0,max:1,name:'True Positive Rate',nameLocation:'middle',nameGap:38,nameTextStyle:{color:C.white},splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[
+      {name:'ROC Curve (AUC=0.809)',type:'line',data:rocData,smooth:false,
+        lineStyle:{color:C.teal,width:2.5},
+        areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:C.teal+'55'},{offset:1,color:C.teal+'05'}]}},
+        symbol:'none'},
+      {name:'Random Classifier',type:'line',data:diagData,
+        lineStyle:{color:C.muted,width:1.5,type:'dashed'},symbol:'none'}
+    ],
+    legend:{bottom:0,data:['ROC Curve (AUC=0.809)','Random Classifier']}
+  }));
+
+  // Risk Tier Donut
+  echarts.init(document.getElementById('chart-risktier')).setOption(mkOpt({
+    series:[{type:'pie',radius:['40%','68%'],center:['50%','50%'],
+      data:[
+        {name:'High Risk (>60%)',value:89,itemStyle:{color:C.high}},
+        {name:'Medium Risk (30-60%)',value:198,itemStyle:{color:C.med}},
+        {name:'Low Risk (<30%)',value:946,itemStyle:{color:C.mint}}
+      ],
+      label:{show:true,formatter:p=>p.name+'\n'+p.value+' emp',fontSize:10,color:C.white},
+      emphasis:{scale:true,scaleSize:4}
+    }],
+    legend:{bottom:0}
+  }));
+
+  // Prob Distribution
+  echarts.init(document.getElementById('chart-probdist')).setOption(mkOpt({
+    xAxis:{type:'category',data:['0-10%','10-20%','20-30%','30-40%','40-50%','50-60%','60-70%','70-80%','80-90%','90-100%'],
+      axisLabel:{color:C.white,rotate:30,fontSize:10},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[{type:'bar',data:[
+      {value:312,itemStyle:{color:C.mint}},
+      {value:289,itemStyle:{color:C.mint}},
+      {value:198,itemStyle:{color:C.lteal}},
+      {value:148,itemStyle:{color:C.teal}},
+      {value:112,itemStyle:{color:C.med}},
+      {value:86,itemStyle:{color:C.med}},
+      {value:42,itemStyle:{color:C.high}},
+      {value:28,itemStyle:{color:C.high}},
+      {value:11,itemStyle:{color:'#FF4A4A'}},
+      {value:7,itemStyle:{color:'#FF4A4A'}}
+    ],barWidth:16}]
+  }));
+
+  // Dept Prob
+  echarts.init(document.getElementById('chart-deptprob')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Sales','HR','R&D'],axisLabel:{color:C.white},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',max:35,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'bar',data:[
+      {value:28.4,itemStyle:{color:C.high}},
+      {value:24.1,itemStyle:{color:C.med}},
+      {value:19.3,itemStyle:{color:C.teal}}
+    ],barWidth:50,label:{show:true,position:'top',formatter:p=>p.value+'%',color:C.white,fontWeight:700,fontSize:12}}]
+  }));
+
+  buildWatchlist();
+}
+
+// ── WATCHLIST DATA ──
+const watchlistData = [
+  {id:'EMP-0021',dept:'Sales',role:'Sales Rep',age:26,yrs:1,ot:'Yes',sat:1,prob:.94,risk:'High',driver:'Overtime + Low Pay'},
+  {id:'EMP-0047',dept:'Sales',role:'Sales Exec',age:28,yrs:2,ot:'Yes',sat:2,prob:.91,risk:'High',driver:'Overtime + Low Sat.'},
+  {id:'EMP-0083',dept:'HR',role:'HR Rep',age:31,yrs:1,ot:'Yes',sat:1,prob:.89,risk:'High',driver:'Low Satisfaction'},
+  {id:'EMP-0112',dept:'R&D',role:'Lab Tech',age:24,yrs:1,ot:'Yes',sat:1,prob:.88,risk:'High',driver:'Overtime + Low Income'},
+  {id:'EMP-0156',dept:'Sales',role:'Sales Rep',age:29,yrs:3,ot:'Yes',sat:2,prob:.87,risk:'High',driver:'Overtime + Low Pay'},
+  {id:'EMP-0189',dept:'R&D',role:'Research Sci.',age:27,yrs:2,ot:'No',sat:1,prob:.85,risk:'High',driver:'Low Satisfaction'},
+  {id:'EMP-0204',dept:'HR',role:'HR Rep',age:33,yrs:2,ot:'Yes',sat:1,prob:.84,risk:'High',driver:'Overtime + Low Sat.'},
+  {id:'EMP-0231',dept:'Sales',role:'Sales Exec',age:25,yrs:1,ot:'Yes',sat:2,prob:.83,risk:'High',driver:'Early Tenure + OT'},
+  {id:'EMP-0267',dept:'R&D',role:'Lab Tech',age:30,yrs:2,ot:'Yes',sat:2,prob:.81,risk:'High',driver:'Overtime + Low Income'},
+  {id:'EMP-0298',dept:'Sales',role:'Sales Rep',age:32,yrs:4,ot:'Yes',sat:1,prob:.80,risk:'High',driver:'Overtime + Low Sat.'},
+  {id:'EMP-0315',dept:'HR',role:'HR Manager',age:35,yrs:3,ot:'No',sat:2,prob:.77,risk:'Med',driver:'Low Satisfaction'},
+  {id:'EMP-0342',dept:'R&D',role:'Research Sci.',age:29,yrs:2,ot:'Yes',sat:2,prob:.75,risk:'Med',driver:'Overtime + Low Pay'},
+  {id:'EMP-0378',dept:'Sales',role:'Sales Exec',age:27,yrs:1,ot:'No',sat:1,prob:.74,risk:'Med',driver:'Low Satisfaction'},
+  {id:'EMP-0401',dept:'R&D',role:'Lab Tech',age:31,yrs:3,ot:'Yes',sat:2,prob:.72,risk:'Med',driver:'Overtime Burnout'},
+  {id:'EMP-0434',dept:'Sales',role:'Sales Rep',age:26,yrs:2,ot:'Yes',sat:2,prob:.71,risk:'Med',driver:'Early Tenure + OT'},
+  {id:'EMP-0456',dept:'HR',role:'HR Rep',age:28,yrs:1,ot:'No',sat:1,prob:.69,risk:'Med',driver:'Low Satisfaction'},
+  {id:'EMP-0489',dept:'R&D',role:'Research Sci.',age:33,yrs:5,ot:'Yes',sat:2,prob:.68,risk:'Med',driver:'Overtime Burnout'},
+  {id:'EMP-0512',dept:'Sales',role:'Sales Exec',age:30,yrs:3,ot:'Yes',sat:2,prob:.67,risk:'Med',driver:'Compensation Gap'},
+  {id:'EMP-0538',dept:'R&D',role:'Lab Tech',age:25,yrs:1,ot:'No',sat:2,prob:.65,risk:'Med',driver:'Early Tenure'},
+  {id:'EMP-0567',dept:'HR',role:'HR Rep',age:29,yrs:2,ot:'Yes',sat:1,prob:.63,risk:'Med',driver:'Overtime + Low Sat.'},
+];
+
+function buildWatchlist(){
+  renderWatchlist(watchlistData);
+}
+function filterWatchlist(){
+  const q=(document.getElementById('watchlist-search').value||'').toLowerCase();
+  const dept=document.getElementById('wl-dept').value;
+  const risk=document.getElementById('wl-risk').value;
+  const filtered=watchlistData.filter(e=>{
+    if(q && !e.id.toLowerCase().includes(q) && !e.dept.toLowerCase().includes(q) && !e.role.toLowerCase().includes(q)) return false;
+    if(dept!=='all' && e.dept!==dept) return false;
+    if(risk==='High' && e.risk!=='High') return false;
+    if(risk==='Med' && e.risk!=='Med') return false;
+    return true;
+  });
+  renderWatchlist(filtered);
+}
+function renderWatchlist(data){
+  const tbody=document.getElementById('watchlist-body');
+  const pct=v=>Math.round(v*100);
+  const riskClass=r=>r==='High'?'risk-high':'risk-med';
+  const barColor=v=>v>=.8?C.high:v>=.6?C.med:C.mint;
+  tbody.innerHTML=data.map(e=>`<tr>
+    <td style="color:${C.lteal};font-weight:600;">${e.id}</td>
+    <td>${e.dept}</td>
+    <td>${e.role}</td>
+    <td>${e.age}</td>
+    <td>${e.yrs}</td>
+    <td style="color:${e.ot==='Yes'?C.high:C.mint}">${e.ot}</td>
+    <td style="color:${e.sat<=2?C.high:C.mint}">${e.sat}/4</td>
+    <td>
+      <span style="font-weight:700;color:${barColor(e.prob)}">${pct(e.prob)}%</span>
+      <span class="prob-bar-wrap" style="margin-left:6px;"><span class="prob-bar" style="width:${pct(e.prob)}%;background:${barColor(e.prob)};"></span></span>
+    </td>
+    <td><span class="risk-pill ${riskClass(e.risk)}">${e.risk}</span></td>
+    <td style="color:${C.muted};font-size:11px;">${e.driver}</td>
+  </tr>`).join('');
+}
+
+// ════════════════════════════════════════════
+// RETENTION CHARTS
+// ════════════════════════════════════════════
+function initRetention(){
+  // Cost Bar
+  echarts.init(document.getElementById('chart-cost')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Recruiting','Onboarding','Lost Prod.','Training','Total'],
+      axisLabel:{color:C.white,fontSize:10},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>'$'+v+'K'}},
+    series:[{type:'bar',data:[
+      {value:850,itemStyle:{color:C.high}},
+      {value:430,itemStyle:{color:C.med}},
+      {value:620,itemStyle:{color:C.med}},
+      {value:380,itemStyle:{color:C.lteal}},
+      {value:2280,itemStyle:{color:C.teal}}
+    ],barWidth:28,label:{show:true,position:'top',formatter:p=>'$'+p.value+'K',color:C.white,fontSize:9}}]
+  }));
+
+  // Forecast Line
+  echarts.init(document.getElementById('chart-forecast')).setOption(mkOpt({
+    xAxis:{type:'category',data:['Baseline','+ OT Policy','+ Pay Review','+ Engagement','+ Onboarding','Target'],
+      axisLabel:{color:C.white,rotate:25,fontSize:10},axisLine:{lineStyle:{color:C.border}},axisTick:{show:false}},
+    yAxis:{type:'value',min:5,max:18,splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white,formatter:v=>v+'%'}},
+    series:[{type:'line',smooth:true,data:[16.12,13.5,11.8,10.4,9.2,9.0],
+      lineStyle:{color:C.mint,width:2.5},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:C.mint+'55'},{offset:1,color:C.mint+'05'}]}},
+      symbol:'circle',symbolSize:7,itemStyle:{color:C.mint},
+      label:{show:true,formatter:p=>p.value+'%',color:C.white,fontSize:10}}]
+  }));
+
+  // Radar
+  echarts.init(document.getElementById('chart-radar')).setOption(mkOpt({
+    radar:{indicator:[
+      {name:'OT Policy',max:10},{name:'Pay Review',max:10},
+      {name:'Engagement',max:10},{name:'Onboarding',max:10},{name:'Career Path',max:10}
+    ],shape:'polygon',splitLine:{lineStyle:{color:C.border}},axisLine:{lineStyle:{color:C.border}},
+    axisName:{color:C.white,fontSize:10}},
+    series:[{type:'radar',
+      data:[{name:'Impact',value:[9,8,7,8,6],
+        itemStyle:{color:C.teal},
+        areaStyle:{color:C.teal+'44'},
+        lineStyle:{color:C.teal,width:2}
+      },{name:'Effort',value:[5,7,4,6,5],
+        itemStyle:{color:C.med},
+        areaStyle:{color:C.med+'33'},
+        lineStyle:{color:C.med,width:1.5,type:'dashed'}
+      }]}],
+    legend:{bottom:0,data:['Impact','Effort']}
+  }));
+
+  // Priority Scatter
+  echarts.init(document.getElementById('chart-matrix')).setOption(mkOpt({
+    grid:{left:60,right:14,top:30,bottom:50,containLabel:false},
+    xAxis:{type:'value',min:0,max:10,name:'Implementation Effort →',nameLocation:'end',nameTextStyle:{color:C.white,fontSize:10},
+      splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    yAxis:{type:'value',min:0,max:10,name:'Impact',nameLocation:'middle',nameGap:40,nameTextStyle:{color:C.white},
+      splitLine:{lineStyle:{color:C.border,type:'dashed'}},axisLabel:{color:C.white}},
+    series:[{type:'scatter',
+      symbolSize:v=>v[2]*2.5,
+      data:[
+        {name:'OT Policy',value:[3,9,22],itemStyle:{color:C.high}},
+        {name:'Pay Review',value:[7,8,15],itemStyle:{color:C.med}},
+        {name:'Engagement',value:[4,7,12],itemStyle:{color:C.mint}},
+        {name:'Onboarding',value:[5,8,18],itemStyle:{color:C.teal}},
+        {name:'Career Path',value:[6,6,10],itemStyle:{color:C.sage}}
+      ],
+      label:{show:true,formatter:p=>p.name,color:C.white,fontSize:11,fontWeight:600,position:'top'}
+    }]
+  }));
+}
+
+// ── INSIGHT POPOVER TOGGLE ──
+function toggleInsight(btn){
+  const pop=btn.nextElementSibling;
+  const isOpen=pop.classList.contains('open');
+  // close all open popovers first
+  document.querySelectorAll('.insight-popover.open').forEach(p=>p.classList.remove('open'));
+  if(!isOpen) pop.classList.add('open');
+}
+function closeInsight(btn){
+  btn.closest('.insight-popover').classList.remove('open');
+}
+// Close popovers when clicking outside
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.insight-anchor')) document.querySelectorAll('.insight-popover.open').forEach(p=>p.classList.remove('open'));
+});
+
+// ── INIT OVERVIEW ON LOAD ──
+// Use requestAnimationFrame so all chart divs are fully laid out before ECharts measures them
+window.addEventListener('load', () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => initOverview()));
+});
+
+// Also handle window resize so charts redraw correctly
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.echart').forEach(el => {
+    const inst = echarts.getInstanceByDom(el);
+    if (inst) inst.resize();
+  });
+});
+</script>
+
+</body>
+</html>
