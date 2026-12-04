@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve
 
 # 1. Load & Clean Data
-df = pd.read_csv('WA_Fn-UseC_-HR-Employee-Attrition.csv')
+df = pd.read_csv('../data/raw/WA_Fn-UseC_-HR-Employee-Attrition.csv')
 cols_to_drop = ['EmployeeCount', 'Over18', 'StandardHours', 'EmployeeNumber']
 df_clean = df.drop(columns=cols_to_drop).copy()
 df_clean['Attrition_Flag'] = df_clean['Attrition'].map({'Yes': 1, 'No': 0})
@@ -75,8 +75,8 @@ axes[1].set_title('ROC Curve', fontweight='bold')
 axes[1].legend(loc='lower right')
 
 plt.tight_layout()
-plt.savefig('02_model_evaluation.png', dpi=300)
-print("Saved 02_model_evaluation.png successfully.")
+plt.savefig('../images/02_model_evaluation.png', dpi=300)
+print("Saved images/02_model_evaluation.png successfully.")
 
 # 9. Score All Employees & Export Enriched CSV for Dashboard
 X_all_scaled = scaler.transform(X)
@@ -86,5 +86,5 @@ df_clean['Risk_Category'] = pd.cut(
     bins=[-1, 40, 70, 100],
     labels=['Low Risk (<40%)', 'Moderate Risk (40-70%)', 'High Risk (>70%)']
 )
-df_clean.to_csv('hr_attrition_enriched.csv', index=False)
-print("Exported hr_attrition_enriched.csv successfully.")
+df_clean.to_csv('../data/processed/hr_attrition_enriched.csv', index=False)
+print("Exported data/processed/hr_attrition_enriched.csv successfully.")
